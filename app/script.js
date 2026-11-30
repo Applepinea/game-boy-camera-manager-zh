@@ -70,8 +70,124 @@ const displayAndThrowError=function(error){
 	throw new Error(error);
 }
 
+/* 简体中文翻译词典：英文原文 -> 简体中文 */
+const TRANSLATIONS={
+	/*界面 - 工具栏*/
+	'Load file':'加载文件',
+	'Save file':'保存文件',
+	'No file loaded':'尚未加载文件',
+	'Settings':'设置',
+	'Welcome!':'欢迎！',
+	'Load a valid Game Boy Camera SRAM savegame or ROM to start':'请加载有效的 Game Boy Camera SRAM 存档或 ROM 文件以开始使用',
+
+	/*界面 - 操作按钮*/
+	'Export':'导出',
+	'Import':'导入',
+	'Edit':'编辑',
+	'Delete':'删除',
+	'Restore':'恢复',
+	'Cancel':'取消',
+	'Save':'保存',
+	'Close':'关闭',
+	'Export as binary':'导出为二进制文件',
+	'Export as image':'导出为图片',
+	'Export as image (original)':'导出为原始尺寸图片',
+
+	/*界面 - 相册标题*/
+	'A album':'A 相册',
+	'B album':'B 相册',
+	'Frames':'相框',
+	'Wild frames':'特殊相框（Wild Frame）',
+	'Game faces':'游戏头像',
+	'Game face':'游戏头像',
+	'Game Face':'游戏头像',
+	'Title screen':'标题画面',
+	'Deleted':'已删除',
+	'Extras':'其他功能',
+	'Profile ID':'用户 ID',
+	'Unlock all content':'解锁全部隐藏内容',
+
+	/*界面 - 图片信息标签*/
+	'Frame':'相框',
+	'Wild frame':'特殊相框',
+	'Title screen #':'标题画面',
+
+	/*界面 - 设置对话框*/
+	'Region':'地区',
+	'USA/Europe':'美国 / 欧洲',
+	'Japan':'日本',
+	'Theme':'主题',
+	'Red':'红色',
+	'Blue':'蓝色',
+	'Yellow':'黄色',
+	'Green':'绿色',
+	'Purple':'紫色',
+	'Golden':'金色',
+	'Palette':'调色板',
+	'Grayscale':'灰度',
+	'Emulators':'模拟器',
+
+	/*界面 - 编辑对话框*/
+	'Photographer ID':'摄影师 ID',
+	'Photographer name':'摄影师名称',
+	'Photographer gender/blood type':'摄影师性别 / 血型',
+	'User ID':'用户 ID',
+	'User name':'用户名',
+	'Date':'日期',
+	'Year':'年',
+	'Month':'月',
+	'Day':'日',
+	'Comment':'备注',
+	'Border':'相框',
+
+	/*界面 - 页脚*/
+	'Game Boy Camera Manager':'Game Boy Camera 管理器',
+	'Pocket Camera Manager':'Pocket Camera 管理器',
+	'See sourcecode in GitHub':'在 GitHub 查看源代码',
+	'made with':'用心制作',
+	'by':'由',
+
+	/*提示与错误信息*/
+	'Crop imported image to 128x112?':'是否将导入的图片裁剪为 128×112？',
+	'Invalid file':'文件无效：不是有效的 Game Boy Camera SRAM 存档或 ROM 文件。',
+	'Invalid data length':'数据长度无效，无法导入。',
+	'Too many tiles, only 96 tiles are supported':'图块数量过多，最多只支持 96 个图块。',
+	'Invalid image size, must be 160x144':'图片尺寸无效，必须为 160×144 像素。',
+	'Invalid image size, must be 160x224':'图片尺寸无效，必须为 160×224 像素。',
+
+	/*通用词汇（供后续界面文案使用）*/
+	'Download':'下载',
+	'Upload':'上传'
+};
+
+/* 翻译函数：有词条时返回简体中文，否则原样返回英文 */
 const _=function(str){
-	return str; //to-do
+	if(typeof str!=='string')
+		return str;
+	const translated=TRANSLATIONS[str];
+	if(typeof translated==='string')
+		return translated;
+	const trimmed=str.trim();
+	if(trimmed && typeof TRANSLATIONS[trimmed]==='string')
+		return str.replace(trimmed, TRANSLATIONS[trimmed]);
+	return str;
+}
+
+/* 翻译带有 data-translate 标记的静态节点（文本或 placeholder） */
+const _translateDocument=function(root){
+	const elements=(root || document).querySelectorAll('[data-translate]');
+	for(var i=0; i<elements.length; i++){
+		const element=elements[i];
+		if(element.tagName==='INPUT' || element.tagName==='TEXTAREA'){
+			if(element.hasAttribute('placeholder'))
+				element.setAttribute('placeholder', _(element.getAttribute('placeholder')));
+		}else{
+			const original=element.textContent;
+			const translated=_(original);
+			if(translated!==original)
+				element.textContent=translated;
+		}
+	}
 }
 const _fixString=function(str, maxLen){
 	const alphabet=appSettings.regionJapan? ALPHABET_JP : ALPHABET_EN;
@@ -188,7 +304,7 @@ const _evtClickImportPicture=function(evt){
 				};
 			}else if(currentPicture instanceof PocketCameraCartridgeGameFace || currentPicture instanceof PocketCameraPicture){
 				img.onload = function() {
-					if(this.width===160 && this.height===144 && confirm('Crop imported image to 128x112?')){
+					if(this.width===160 && this.height===144 && confirm(_('Crop imported image to 128x112?'))){
 						//if providing a DMG crop to 128x112
 						const croppedCanvas=document.createElement('canvas');
 						croppedCanvas.width=128;
@@ -283,10 +399,10 @@ const _refreshCurrentPicture=function(updateAlbumButton){
 		if(currentROM){
 			if(currentROM.frames.indexOf(currentPicture) !== -1){
 				const frameIndex=currentROM.frames.indexOf(currentPicture) + 1;
-				document.getElementById('picture-author').innerHTML='Frame #'+frameIndex;
+				document.getElementById('picture-author').innerHTML=_('Frame')+' #'+frameIndex;
 			}else if(currentROM.framesWild.indexOf(currentPicture) !== -1){
 				const frameIndex=currentROM.framesWild.indexOf(currentPicture) + 1;
-				document.getElementById('picture-author').innerHTML='Wild frame #'+frameIndex;
+				document.getElementById('picture-author').innerHTML=_('Wild frame')+' #'+frameIndex;
 			}else if(currentROM.gameFaces.indexOf(currentPicture) !== -1){
 				const ROM_GAME_FACES=appSettings.regionJapan?[
 					'Ball 1 / Run! Run! 1', '1?', 'DJ 1', 'DJ 2', '4?', 'Ball 2',
@@ -300,7 +416,7 @@ const _refreshCurrentPicture=function(updateAlbumButton){
 				document.getElementById('picture-author').innerHTML=ROM_GAME_FACES[faceIndex];
 			}else if(currentROM.titleScreens.indexOf(currentPicture) !== -1){
 				const titleScreenIndex=currentROM.titleScreens.indexOf(currentPicture) + 1;
-				document.getElementById('picture-author').innerHTML='Title screen #'+titleScreenIndex;
+				document.getElementById('picture-author').innerHTML=_('Title screen #')+' #'+titleScreenIndex;
 			}
 		}else if(currentSRAM){
 			if(currentSRAM.gameFace === currentPicture){
@@ -312,7 +428,7 @@ const _refreshCurrentPicture=function(updateAlbumButton){
 		document.getElementById('picture-comment').innerHTML='';
 	}
 
-	
+
 	document.getElementById('btn-export').disabled=false;
 	document.getElementById('btn-import').disabled=false;
 	document.getElementById('btn-edit').disabled=!currentPicture.hasMetadata;
@@ -450,7 +566,7 @@ function buildAllAlbums(){
 		const albumContainer=document.createElement('div');
 		albumContainer.id='album-extras';
 
-		
+
 		const labelUserId=document.createElement('label');
 		labelUserId.innerHTML=_('Profile ID')+': ';
 		const inputUserId=document.createElement('input');
@@ -461,7 +577,7 @@ function buildAllAlbums(){
 		inputUserId.maxLength=8;
 		const profileData=new PocketCameraData(currentSRAM._arrayBuffer, 0x2fb8, 25);
 		inputUserId.value=profileData.readDoubleDigits(0x0000, 4, true);
-		
+
 		inputUserId.addEventListener('change', function(evt){
 			this.value=this.value.replace(/[^0-9]/g, '').padStart(8, '0').substr(0, 8);
 			profileData.writeDoubleDigits(0x0000, 4, this.value, true);
@@ -632,7 +748,7 @@ class PocketCameraData{
 
 				for(var k=0; k<8; k++){
 					const color = ((byte0 & (0x80 >> k))!=0) + (((byte1 & (0x80 >> k))!=0) * 2);
-					
+
 					tileImageData.data[writeOffset++]=palette[color][0];
 					tileImageData.data[writeOffset++]=palette[color][1];
 					tileImageData.data[writeOffset++]=palette[color][2];
@@ -654,7 +770,7 @@ class PocketCameraData{
 	recalculateChecksum(offset, len){
 		let sumByte = 0x4e;
 		let xorByte = 0x54;
-	
+
 		for (let i = 0; i < len; i++) {
 			const byte=this.readByte(offset + i);
 			sumByte = (sumByte + byte) & 0xff;
@@ -705,7 +821,7 @@ class PocketCameraAlbum extends PocketCameraData{
 			if(pictureIndex!==0xff && pictureIndex>maxSize)
 				maxSize=pictureIndex;
 		}
-	
+
 		return maxSize;
 	}
 	findPictureAlbumIndex(picture){
@@ -818,7 +934,7 @@ class PocketCameraCartridge{
 		for(var i=0; i<data.length; i++){
 			if(i===0x014e || i===0x014f)
 				continue; //skip current global checksum
-			
+
 			globalChecksum += data[i];
 			globalChecksum = globalChecksum & 0xffff;
 		}
@@ -862,7 +978,7 @@ class PocketCameraGeneralData extends PocketCameraData{
 		this.printingIntensity=this.readByte(0x00d0);
 		this.unknownData1=this.readByte(0x00d1);
 		//this.magic=this.readString(0x00d2, 5);
-		
+
 		//this.sumByte=this.readByte(0x00d7);
 		//this.xorByte=this.readByte(0x00d8);
 	}
@@ -1344,7 +1460,7 @@ const _loadFile=function(arrayBuffer, fileName){
 
 		buildAllAlbums();
 	}else{
-		displayAndThrowError('Invalid file');
+		displayAndThrowError(_('Invalid file'));
 	}
 };
 
@@ -1362,13 +1478,14 @@ const _saveFile=function(arrayBuffer, fileName){
 
 const _updateAppName=function(){
 	document.getElementById('logo').src='assets/logo_'+(appSettings.regionJapan? 'jp' : 'en')+'.png';
-	document.head.querySelector('title').innerHTML=appSettings.regionJapan? 'Pocket Camera Manager' : 'Game Boy Camera Manager';
+	document.head.querySelector('title').innerHTML=appSettings.regionJapan? _('Pocket Camera Manager') : _('Game Boy Camera Manager');
 };
 
 window.addEventListener('load', function(evt){
 	/* settings theme */
 	document.body.className=appSettings.theme;
 	_updateAppName();
+	_translateDocument();
 	document.getElementById('select-settings-theme').value=appSettings.theme;
 	document.getElementById('select-settings-region-japan').value=appSettings.regionJapan? 1 : 0;
 	document.getElementById('select-settings-palette').value=appSettings.exportPalette;
@@ -1840,7 +1957,7 @@ const _checkMapTile=function(tileImageData, tilesData){
 	if(tileDataIndex===-1){
 		tilesData.push(tileData);
 		if(tilesData.length>96)
-			displayAndThrowError('Too many tiles, only 96 tiles are supported');
+			displayAndThrowError(_('Too many tiles, only 96 tiles are supported'));
 		return tilesData.length-1;
 	}else{
 		return tileDataIndex;
@@ -1848,7 +1965,7 @@ const _checkMapTile=function(tileImageData, tilesData){
 }
 const importFrame=function(img){
 	if(img.width!==160 || img.height!==144)
-		displayAndThrowError('Invalid image size, must be 160x144');
+		displayAndThrowError(_('Invalid image size, must be 160x144'));
 
 	const newCanvas=document.createElement('canvas');
 	newCanvas.width=160;
@@ -1909,7 +2026,7 @@ const importFrame=function(img){
 }
 const importFrameWild=function(img){
 	if(img.width!==160 || img.height!==224)
-		displayAndThrowError('Invalid image size, must be 160x224');
+		displayAndThrowError(_('Invalid image size, must be 160x224'));
 
 	const newCanvas=document.createElement('canvas');
 	newCanvas.width=160;

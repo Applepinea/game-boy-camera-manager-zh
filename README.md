@@ -20,9 +20,9 @@
 
 ### Windows 使用方法
 
-1. 下载本仓库 ZIP 并完整解压。
-2. 双击 `start.bat`。
-3. 浏览器打开 `http://127.0.0.1:8765/`。
+1. 下载本仓库 ZIP 并完整解压（必须保持 `index.html`、`app/`、`assets/`、`server.ps1` 的相对位置不变）。
+2. 双击 `start.bat`（脚本会自行切换到所在目录，无需手动 `cd`）。
+3. 脚本会自动用默认浏览器打开 `http://127.0.0.1:8765/`；若未自动打开，请手动访问该地址。
 4. 使用期间不要关闭启动脚本打开的命令窗口。
 5. 使用完毕后，在命令窗口按 `Ctrl+C` 结束本地服务器。
 
@@ -43,14 +43,23 @@
 
 以上为**上游项目功能说明**，并不代表本汉化版本已完成所有功能的逐项回归测试。
 
-### 汉化范围与已知限制
+### 汉化方式与覆盖范围
 
-本版本翻译了部分 HTML 界面文字、常见动态标签和提示，并添加中文字体优先级。
-游戏内部专有名称、图片中的文字、部分动态内容或尚未覆盖的提示仍可能显示英文。
-欢迎提交 Issue 或 Pull Request 补充翻译。
+- `index.html` 中的静态界面文字已直接改为简体中文；带 `data-translate` 标记的节点会由页面加载时
+  调用的 `_translateDocument()` 再次按词典翻译，`placeholder` 占位提示同样覆盖。
+- `app/script.js` 中的 `_()` 函数由「原样返回」改为查询 `TRANSLATIONS` 词典：
+  命中词条返回简体中文，未命中则原样返回英文，传入非字符串时原样返回，不会抛错。
+- 所有动态生成的界面文字（相册标题、图片信息中的 `Frame #`、`Wild frame #`、`Title screen #`、
+  删除/恢复按钮、`Extras` 面板、图片导入与保存时的提示和错误信息）都通过 `_()` 输出。
+- 以下内容**有意保留英文**：Game Boy / DMG / SGB / GBC / SRAM / ROM 等硬件与格式名称，
+  `Ball 1`、`DJ 1`、`Space Fever` 等游戏内小游戏名称，以及 `assets/logo_en.png`、`assets/logo_jp.png`
+  两张标题图片中的文字（图片资源未做修改）。文件名、代码标识符、DOM 选择器均未改动。
 
-本版本尚未完成真实 Game Boy Camera 硬件、所有型号存档及 ROM 写入的全面测试。
-请先备份原始 `.sav` / `.srm` / `.gb` 文件，再进行写入或修改操作。
+### 已知限制
+
+- 本版本未在真实 Game Boy Camera 硬件上验证，也未覆盖所有型号的存档与 ROM 变体。
+- 存档内的用户名称、评论等文字使用 Game Boy Camera 自带字符集，受硬件字库限制，无法输入中文。
+- 请先备份原始 `.sav` / `.srm` / `.gb` 文件，再进行写入或修改操作。
 
 ### 目录结构
 
@@ -60,16 +69,28 @@
 │   ├── script.js
 │   ├── style.css
 │   └── tiledpalettequant/
+│       ├── enums.js
+│       ├── worker.js
+│       └── LICENSE
 ├── assets/
+│   ├── favicon16_red.png
+│   ├── logo_en.png
+│   ├── logo_icon.png
+│   ├── logo_jp.png
+│   └── thumbnail.jpg
 ├── index.html
-├── start.bat
-├── server.ps1
+├── start.bat           双击启动本地服务器
+├── server.ps1          静态文件服务器，站点根目录即仓库根目录
 ├── README.md
+├── README-简体中文.txt
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── .gitignore
 ```
+
+`server.ps1` 中的站点根目录取脚本自身所在目录（`$site = $root`），
+因此 `index.html`、`app/`、`assets/` 必须与 `server.ps1` 位于同一层目录。
 
 ### 版权与许可证
 
@@ -89,9 +110,9 @@ by Marc Robledo. It also includes a Windows launcher for serving the app locally
 
 ### Run on Windows
 
-1. Download and extract the repository ZIP.
-2. Double-click `start.bat`.
-3. Open <http://127.0.0.1:8765/> in your browser if it does not open automatically.
+1. Download and extract the repository ZIP, keeping `index.html`, `app/`, `assets/` and `server.ps1` together.
+2. Double-click `start.bat`; it switches to its own folder automatically.
+3. The default browser opens <http://127.0.0.1:8765/>; open it manually if it does not.
 4. Keep the terminal window open while using the app.
 5. Press `Ctrl+C` in that window to stop the local server.
 
@@ -100,9 +121,18 @@ Node.js and Python are not required.
 
 ### Localization status
 
-The HTML interface, selected runtime labels, and common prompts have been translated.
-Some game-specific terms, text embedded in images, and uncovered dynamic messages may remain in English.
-The app has not been fully regression-tested with physical Game Boy Camera hardware or every save/ROM variant.
+Static HTML text is written in Simplified Chinese. Nodes marked with `data-translate` are translated
+at load time by `_translateDocument()`, including `placeholder` attributes. The `_()` helper in
+`app/script.js` now looks up a `TRANSLATIONS` dictionary and falls back to the original string when a
+key is missing, so untranslated text never breaks the app. Dynamic labels (album titles, `Frame #`,
+`Wild frame #`, `Title screen #`, the delete/restore button, the `Extras` panel, import/save messages)
+all go through `_()`.
+
+Hardware and format names (Game Boy, DMG, SGB, GBC, SRAM, ROM), in-game minigame names
+(`Ball 1`, `DJ 1`, `Space Fever`, ...) and text baked into `assets/logo_en.png` / `logo_jp.png`
+are intentionally left as-is.
+
+The app has not been tested with physical Game Boy Camera hardware or every save/ROM variant.
 Back up your original files before editing.
 
 ### License and attribution

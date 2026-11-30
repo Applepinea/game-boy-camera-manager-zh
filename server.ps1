@@ -1,13 +1,23 @@
 ﻿$ErrorActionPreference = "Stop"
 
+# 输出编码：让中文提示在 Windows 控制台中正常显示
+try {
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    $OutputEncoding = [System.Text.Encoding]::UTF8
+} catch {
+    # 部分受限环境中无法设置控制台编码，忽略即可
+}
+
+# 仓库根目录就是网站根目录（index.html / app / assets 直接位于此目录）
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$site = Join-Path $root "game-boy-camera-manager-main"
+$site = $root
 $port = 8765
 $address = "127.0.0.1"
 
 if (-not (Test-Path (Join-Path $site "index.html") -PathType Leaf)) {
-    Write-Host "[ERROR] Cannot find index.html in:" -ForegroundColor Red
+    Write-Host "[错误] 在以下目录中找不到 index.html：" -ForegroundColor Red
     Write-Host "        $site"
+    Write-Host "        请确认 server.ps1 与 index.html 位于同一目录。"
     exit 1
 }
 
@@ -42,8 +52,8 @@ try {
     $listener.Start()
 } catch {
     Write-Host ""
-    Write-Host "[ERROR] Could not start local server on port $port." -ForegroundColor Red
-    Write-Host "The port may already be in use. Close any previous server window."
+    Write-Host "[错误] 无法在端口 $port 上启动本地服务器。" -ForegroundColor Red
+    Write-Host "该端口可能已被占用，请关闭之前的服务器窗口后重试。"
     Write-Host $_.Exception.Message
     if ($listener) { $listener.Stop() }
     exit 1
@@ -51,16 +61,16 @@ try {
 
 $url = "http://${address}:$port/"
 Write-Host ""
-Write-Host "Game Boy Camera Manager - Simplified Chinese" -ForegroundColor Cyan
-Write-Host "Local address: $url"
-Write-Host "Keep this window open while using the app."
-Write-Host "Press Ctrl+C to stop the server."
+Write-Host "Game Boy Camera 管理器 - 简体中文版" -ForegroundColor Cyan
+Write-Host "本地地址：$url"
+Write-Host "使用期间请保持本窗口开启。"
+Write-Host "按 Ctrl+C 可停止本地服务器。"
 Write-Host ""
 
 try {
     Start-Process $url
 } catch {
-    Write-Host "Could not open the browser automatically. Open this address manually:"
+    Write-Host "无法自动打开浏览器，请手动访问以下地址："
     Write-Host $url
 }
 
@@ -144,6 +154,7 @@ try {
             $header = "HTTP/1.1 $status`r`n" +
                       "Content-Type: $contentType`r`n" +
                       "Content-Length: $($body.Length)`r`n" +
+                      "Cache-Control: no-store`r`n" +
                       "Connection: close`r`n" +
                       "X-Content-Type-Options: nosniff`r`n`r`n"
             $headerOut = $utf8.GetBytes($header)
