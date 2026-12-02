@@ -14,3 +14,7 @@ Desktop.ini
 *.bin
 *.tmp
 *.log
+
+# Desktop build outputs and downloaded SDK
+dist/
+desktop/sdk/

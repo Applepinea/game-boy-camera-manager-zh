@@ -102,6 +102,21 @@
 
 ---
 
+### 独立桌面版（Windows）
+
+除网页版外，仓库还提供基于 WebView2 的独立桌面版，构建产物位于 `dist/`：
+
+- `GameBoyCameraManager.exe`：独立窗口程序，内置本地 HTTP 服务与全部站点资源，双击即用，不需要浏览器、`start.bat` 或联网。
+- 依赖：Windows 10/11、Microsoft Edge WebView2 Runtime（Win11 通常已自带）以及 .NET Framework 4.x（Win10/11 自带）。
+- 自行构建：在 `desktop/` 目录执行 `powershell -ExecutionPolicy Bypass -File build.ps1`。脚本会使用系统自带的 `csc.exe` 编译，并从 NuGet 下载的 WebView2 SDK 中复制运行所需的三个 DLL 到 `dist/`。GitHub Actions 的 `Build Desktop App` 工作流会自动完成下载 SDK、构建、冒烟测试和上传产物。
+- 本版本尚未完成真实 Game Boy Camera 硬件测试，也未在 CI 中验证 WebView2 图形窗口的实际渲染。
+
+### 许可证识别说明
+
+根目录 `LICENSE` 为标准 MIT 全文，供 GitHub 自动识别。原先嵌在其中的 Octicons 声明已移至 `THIRD_PARTY_NOTICES.md`，`app/tiledpalettequant/LICENSE` 仍保留。
+
+---
+
 ## English
 
 This is an **unofficial Simplified Chinese localization** of

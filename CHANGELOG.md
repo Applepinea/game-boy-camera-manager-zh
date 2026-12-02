@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 独立桌面版、GitHub Actions 与许可证规范化
+
+- **独立桌面版**：新增 `desktop/` 源码，用 .NET Framework 自带 `csc.exe` + WebView2 构建 `GameBoyCameraManager.exe`。站点资源以嵌入资源打包进 exe，由进程内 HTTP 服务提供给 WebView2；无需浏览器、`start.bat` 或联网。启动后为独立窗口，外部链接交由系统浏览器打开，照片导出沿用 WebView2 下载流程。
+- **GitHub Actions**：新增 `.github/workflows/build-desktop.yml`，在 Windows runner 上下载 WebView2 SDK、构建 exe、运行 `--selftest` 检查内嵌资源与 MIME 类型，并上传构建产物。
+- **许可证识别**：`LICENSE` 改为标准 MIT 全文；原先混入的 Octicons 声明移至 `THIRD_PARTY_NOTICES.md`，以便 GitHub 正确识别为 MIT。
+- **文档**：`README.md` 增加独立桌面版说明与许可证识别说明；`.gitignore` 排除 `dist/` 与 `desktop/sdk/`。
+- **已知限制**：尚未在真实 Game Boy Camera 硬件上测试；CI 仅验证内嵌 HTTP 服务与资源，不验证 WebView2 图形窗口的实际渲染。
+
 本文件记录简体中文汉化 Fork 的变更。上游功能与版权归 Marc Robledo 所有。
 
 ## Unreleased — 修复本地服务器路径与中文翻译
