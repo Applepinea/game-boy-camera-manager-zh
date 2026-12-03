@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $site = Split-Path -Parent $here
 $sdk  = Join-Path $here 'sdk\pkg'
-$out  = Join-Path (Split-Path -Parent $site) 'dist'
+$out  = Join-Path $site 'dist'
 
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }

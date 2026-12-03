@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 修复 CI 构建产物路径
+
+- 修复 `desktop/build.ps1` 的输出目录：原先把 `dist/` 放在仓库的**父目录**，导致 GitHub Actions 中产物落在 `$GITHUB_WORKSPACE` 之外，冒烟测试步骤找不到 `dist/GameBoyCameraManager.exe` 而失败。现改为放在仓库根目录内的 `dist/`，与 workflow 的构建、冒烟测试及上传产物路径保持一致。
+- 本地已重新构建并演练 workflow 的冒烟测试步骤，全部资源返回 200 且 MIME 正确。
+
 ## Unreleased — 独立桌面版、GitHub Actions 与许可证规范化
 
 - **独立桌面版**：新增 `desktop/` 源码，用 .NET Framework 自带 `csc.exe` + WebView2 构建 `GameBoyCameraManager.exe`。站点资源以嵌入资源打包进 exe，由进程内 HTTP 服务提供给 WebView2；无需浏览器、`start.bat` 或联网。启动后为独立窗口，外部链接交由系统浏览器打开，照片导出沿用 WebView2 下载流程。
