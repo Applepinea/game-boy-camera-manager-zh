@@ -1,4 +1,4 @@
-name: Build Desktop App
+﻿name: Build Desktop App
 
 on:
   push:
@@ -73,8 +73,15 @@ jobs:
               }
               Write-Host "OK  $path  ($($response.RawContentLength) bytes)"
             }
-            $missing = Invoke-WebRequest -Uri ($base + '/missing.js') -UseBasicParsing -TimeoutSec 10 -ErrorAction SilentlyContinue
-            if ($missing -and $missing.StatusCode -ne 404) { throw '缺失文件应返回 404' }
+            $missingStatus = $null
+            try {
+              $r = Invoke-WebRequest -Uri ($base + '/missing.js') -UseBasicParsing -TimeoutSec 10
+              $missingStatus = $r.StatusCode
+            } catch {
+              if ($_.Exception.Response) { $missingStatus = [int]$_.Exception.Response.StatusCode }
+            }
+            if ($missingStatus -ne 404) { throw "缺失文件应返回 404，实际为：$missingStatus" }
+            Write-Host 'OK  缺失文件返回 404'
             Write-Host 'OK  缺失文件返回 404'
           }
           finally {
